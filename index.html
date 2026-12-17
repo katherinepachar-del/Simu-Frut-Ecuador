@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simu-Frut Ecuador: Laboratorio de Caída Libre</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            andean: {
+              skyTop: '#bae6fd',
+              skyMid: '#e0f2fe',
+              mountainBack: '#93c5fd',
+              mountainMid: '#5b8fb9',
+              mountainFront: '#3d6e8f',
+              soilTop: '#7c4d2b',
+              soilDeep: '#4a2c16',
+              leaf: '#2e7d32',
+              leafLight: '#4caf50',
+              fruit: '#e53935',
+              fruitHighlight: '#ff7961',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Estilos personalizados complementarios para controles y responsividad */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    input[type="range"].andean-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #16a34a 0%, #eab308 50%, #dc2626 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].andean-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].andean-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"].andean-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+  <!-- Encabezado principal del laboratorio educativo -->
+  <header class="bg-gradient-to-r from-emerald-800 via-teal-800 to-sky-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="bg-white/15 p-2.5 rounded-2xl border border-white/20 shrink-0" aria-hidden="true">
+          <!-- Ícono de fruta / laboratorio andino -->
+          <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v2m0 0a5 5 0 00-5 5v1a5 5 0 005 5 5 5 0 005-5v-1a5 5 0 00-5-5zm0 0c1-2.5 3-4 5-4M9 19l-1 2m7-2l1 2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+              Simu-Frut Ecuador: Laboratorio de Caída Libre
+            </h1>
+            <span class="text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/40 px-2.5 py-0.5 rounded-full">
+              1.º de Bachillerato · Física Andina
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-sky-100 mt-0.5">
+            Explora el movimiento vertical de una fruta en los Andes ecuatorianos con gravedad <strong class="text-white">g = 9.78 m/s²</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Insignia de fórmula física de referencia -->
+      <div class="bg-slate-950/35 border border-white/15 rounded-xl px-3.5 py-2 text-xs sm:text-sm self-start md:self-auto">
+        <span class="text-emerald-300 font-semibold">Modelo:</span>
+        <span class="font-mono text-white ml-1">y = y₀ + v₀·t + ½·a·t²</span>
+        <span class="text-sky-200 ml-2">(a = -9.78 m/s²)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor principal de la aplicación -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- Banner de mensajes / notificaciones (reemplazo seguro de alert) -->
+    <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3" role="status">
+      <span id="statusBannerText"></span>
+      <button id="closeBannerBtn" type="button" class="text-xs underline opacity-80 hover:opacity-100">Cerrar</button>
+    </div>
+
+    <!-- Tres tarjetas numéricas grandes en tiempo real -->
+    <section aria-label="Variables físicas en tiempo real" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <!-- Tarjeta 1: Tiempo transcurrido -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between transition hover:border-sky-300">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">
+            Tiempo transcurrido
+          </span>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+            Variable t
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="readoutTime" class="text-3xl sm:text-4xl font-extrabold font-mono text-slate-900 tabular-nums">
+            0.00
+          </span>
+          <span class="text-base sm:text-lg font-semibold text-slate-500">s</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1.5">
+          Duración de la caída desde el instante en que se suelta la fruta.
+        </p>
+      </div>
+
+      <!-- Tarjeta 2: Altura actual -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between transition hover:border-emerald-300">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700">
+            Altura actual
+          </span>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Posición y
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="readoutHeight" class="text-3xl sm:text-4xl font-extrabold font-mono text-slate-900 tabular-nums">
+            4.00
+          </span>
+          <span class="text-base sm:text-lg font-semibold text-slate-500">m</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1.5">
+          Distancia vertical sobre el suelo fértil (y = 0 m al impactar).
+        </p>
+      </div>
+
+      <!-- Tarjeta 3: Velocidad de caída -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between transition hover:border-amber-300">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-700">
+            Velocidad de caída
+          </span>
+          <span id="impactThresholdBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Límite seguro ≤ 4.0 m/s
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="readoutSpeed" class="text-3xl sm:text-4xl font-extrabold font-mono text-slate-900 tabular-nums">
+            0.00
+          </span>
+          <span class="text-base sm:text-lg font-semibold text-slate-500">m/s</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1.5">
+          Rapidez descendente |v| = |a · t| (si supera 4.0 m/s al chocar, se daña).
+        </p>
+      </div>
+    </section>
+
+    <!-- Grid principal: Controles + Escenario Andino + Gráfica en Tiempo Real -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Columna izquierda: Panel de Controles Interactivos (4 columnas en lg) -->
+      <aside class="lg:col-span-4 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Controles del Experimento
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Ajusta la altura de la rama andina y observa cómo cambia el impacto.
+            </p>
+          </div>
+
+          <!-- 1. Deslizador de Altura Inicial (y₀) y accesos rápidos -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="heightSlider" class="text-sm font-bold text-slate-800">
+                Altura Inicial (<span class="font-mono text-emerald-700">y₀</span>)
+              </label>
+              <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 font-mono font-extrabold text-base px-3 py-1 rounded-xl tabular-nums">
+                <span id="heightValueLabel">4.0</span> m
+              </div>
+            </div>
+
+            <input
+              id="heightSlider"
+              type="range"
+              min="1"
+              max="10"
+              step="0.5"
+              value="4"
+              class="andean-slider"
+              aria-label="Altura inicial de la fruta en metros entre 1 y 10"
+            />
+
+            <div class="flex justify-between text-[11px] font-semibold text-slate-400 px-0.5">
+              <span>1.0 m</span>
+              <span>4.0 m</span>
+              <span>7.0 m</span>
+              <span>10.0 m</span>
+            </div>
+
+            <!-- Botones de acceso rápido para alturas de prueba del proyecto -->
+            <div class="pt-1">
+              <span class="block text-xs font-semibold text-slate-600 mb-2">
+                Alturas de prueba sugeridas:
+              </span>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  data-preset-height="2"
+                  class="preset-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 transition cursor-pointer"
+                >
+                  2 m
+                </button>
+                <button
+                  type="button"
+                  data-preset-height="4"
+                  class="preset-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white shadow-xs transition cursor-pointer"
+                >
+                  4 m
+                </button>
+                <button
+                  type="button"
+                  data-preset-height="6"
+                  class="preset-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 transition cursor-pointer"
+                >
+                  6 m
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Botones de Acción: Soltar Fruta, Pausar y Reiniciar -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <span class="block text-xs font-semibold text-slate-600">
+              Acciones de simulación:
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2.5">
+              <button
+                id="dropBtn"
+                type="button"
+                class="py-3 px-4 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                </svg>
+                <span id="dropBtnLabel">Soltar Fruta</span>
+              </button>
+
+              <button
+                id="pauseBtn"
+                type="button"
+                disabled
+                class="py-3 px-4 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.5 3.5A1.5 1.5 0 017 5v10a1.5 1.5 0 01-3 0V5a1.5 1.5 0 011.5-1.5zm9 0A1.5 1.5 0 0116 5v10a1.5 1.5 0 01-3 0V5a1.5 1.5 0 011.5-1.5z" clip-rule="evenodd" />
+                </svg>
+                <span>Pausar</span>
+              </button>
+
+              <button
+                id="resetBtn"
+                type="button"
+                class="py-3 px-4 rounded-xl font-bold text-sm bg-slate-200 hover:bg-slate-300 active:scale-[0.99] text-slate-800 flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Reiniciar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Interruptor de Modo Cámara Lenta (0.25x) -->
+          <div class="pt-3 border-t border-slate-100">
+            <label for="slowMoToggle" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-sky-50/80 border border-sky-200/80 cursor-pointer select-none hover:bg-sky-50 transition">
+              <div>
+                <span class="block text-sm font-bold text-sky-950">
+                  Modo Cámara Lenta (0.25×)
+                </span>
+                <span class="block text-xs text-sky-700 mt-0.5">
+                  Reduce la velocidad del tiempo a una cuarta parte para analizar mejor.
+                </span>
+              </div>
+              <div class="relative inline-flex items-center shrink-0">
+                <input id="slowMoToggle" type="checkbox" class="sr-only peer" />
+                <div class="w-12 h-7 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-sky-600"></div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Estado actual de la simulación -->
+          <div class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+            <span class="font-semibold text-slate-600">Estado del laboratorio:</span>
+            <span id="simStateBadge" class="font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              Listo para soltar
+            </span>
+          </div>
+        </div>
+
+        <!-- Nota pedagógica breve sobre la gravedad andina -->
+        <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-950 leading-relaxed">
+          <p class="font-bold text-amber-900 mb-1">¿Por qué g = 9.78 m/s² en los Andes ecuatorianos?</p>
+          <p>
+            En zonas de mayor altitud y cercanía a la línea ecuatorial, la aceleración de la gravedad es ligeramente menor que el promedio de 9.81 m/s² al nivel del mar en latitudes medias. Aquí usamos <strong>9.78 m/s²</strong> en dirección vertical hacia abajo (<strong>a = -9.78 m/s²</strong>).
+          </p>
+        </div>
+      </aside>
+
+      <!-- Columna derecha: Escenario Andino (Canvas) + Gráfica y vs. t + Resumen Final (8 columnas en lg) -->
+      <div class="lg:col-span-8 space-y-5">
+        <!-- Escenario del Huerto Andino Ecuatoriano -->
+        <section aria-label="Escenario del huerto andino" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">
+                Huerto Andino · Escala de Altura (0 m a 10 m)
+              </h2>
+              <p class="text-xs text-slate-500">
+                La fruta cuelga de la rama a la altura <span class="font-mono font-semibold">y₀</span> y cae libremente (<span class="font-mono font-semibold">v₀ = 0 m/s</span>) hasta <span class="font-mono font-semibold">y = 0 m</span>.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
+                Fruta sana
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-amber-800 inline-block border border-red-400"></span>
+                Golpe (&gt; 4 m/s)
+              </span>
+            </div>
+          </div>
+
+          <div class="relative w-full">
+            <canvas id="orchardCanvas" aria-label="Simulación visual de caída libre de una fruta en un huerto andino"></canvas>
+          </div>
+        </section>
+
+        <!-- Gráfica Cartesiana en Tiempo Real: Posición vs. Tiempo (y vs. t) -->
+        <section aria-label="Gráfica de posición versus tiempo" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">
+                Gráfica en Tiempo Real: Posición vs. Tiempo (<span class="font-mono text-sky-700">y</span> vs. <span class="font-mono text-emerald-700">t</span>)
+              </h2>
+              <p class="text-xs text-slate-500">
+                Curva cuadrática descendente (parábola invertida) generada por <span class="font-mono">y(t) = y₀ + 0·t + ½(-9.78)t²</span>.
+              </p>
+            </div>
+            <span id="graphPointsBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200">
+              t máx: 1.43 s
+            </span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <canvas id="graphCanvas" aria-label="Gráfica cartesiana de altura y en metros frente a tiempo t en segundos"></canvas>
+          </div>
+        </section>
+
+        <!-- Cuadro Resumen y Diagnóstico al Finalizar la Caída -->
+        <section id="summarySection" aria-live="polite" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-6">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              Reporte y Diagnóstico de Caída
+            </h2>
+            <span id="summaryStatusPill" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+              En espera de impacto
+            </span>
+          </div>
+
+          <!-- Estado previo a terminar la caída -->
+          <div id="summaryPendingBox" class="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-4 text-sm text-slate-600">
+            Presiona <strong>"Soltar Fruta"</strong> para completar una prueba de caída libre hasta el suelo (<span class="font-mono font-semibold">y = 0 m</span>). Al llegar al suelo, verás aquí la fórmula con los valores sustituidos de tu experimento y el diagnóstico de conservación de la fruta.
+          </div>
+
+          <!-- Estado al finalizar la caída (y = 0) -->
+          <div id="summaryCompletedBox" class="hidden space-y-4">
+            <!-- Fórmula principal con valores sustituidos -->
+            <div class="rounded-xl bg-slate-900 text-slate-100 p-4 overflow-x-auto">
+              <div class="text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-1.5">
+                Fórmula aplicada con los valores exactos de esta prueba
+              </div>
+              <p id="substitutedFormulaText" class="font-mono text-xs sm:text-sm md:text-base leading-relaxed whitespace-nowrap sm:whitespace-normal"></p>
+              <p id="substitutedResultText" class="font-mono text-xs sm:text-sm text-sky-300 mt-2"></p>
+            </div>
+
+            <!-- Métricas puntuales del impacto -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <span class="block text-xs text-slate-500 font-medium">Altura inicial (y₀)</span>
+                <span id="summaryY0" class="font-mono font-bold text-base text-slate-900"></span>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <span class="block text-xs text-slate-500 font-medium">Tiempo total de caída (t)</span>
+                <span id="summaryTime" class="font-mono font-bold text-base text-slate-900"></span>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <span class="block text-xs text-slate-500 font-medium">Velocidad al tocar el suelo (|v|)</span>
+                <span id="summaryImpactSpeed" class="font-mono font-bold text-base text-slate-900"></span>
+              </div>
+            </div>
+
+            <!-- Diagnóstico educativo sobre si la fruta se salvó o se dañó -->
+            <div id="diagnosisCard" class="rounded-2xl p-4 border transition">
+              <div class="flex items-start gap-3">
+                <div id="diagnosisIcon" class="shrink-0 mt-0.5 w-8 h-8 rounded-full flex items-center justify-center font-bold text-base"></div>
+                <div class="space-y-1">
+                  <h3 id="diagnosisTitle" class="font-extrabold text-sm sm:text-base"></h3>
+                  <p id="diagnosisExplanation" class="text-xs sm:text-sm leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Simu-Frut Ecuador: Laboratorio de Caída Libre
+     * Física aplicada para 1.º de Bachillerato (Región Andina de Ecuador).
+     * Constante gravitacional andina: g = 9.78 m/s² (a = -9.78 m/s² hacia abajo).
+     * Ecuación de posición: y(t) = y0 + v0 * t + 0.5 * a * t^2  (con v0 = 0).
+     */
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. CONSTANTES FÍSICAS Y CONFIGURACIÓN
+      // ==========================================
+      const GRAVITY_ANDES = 9.78;          // m/s² (gravedad región andina de Ecuador)
+      const ACCELERATION = -GRAVITY_ANDES; // m/s² (signo negativo por eje +y hacia arriba)
+      const INITIAL_VELOCITY = 0;          // m/s (soltada desde el reposo)
+      const MAX_HEIGHT_METERS = 10.0;      // m (escala superior de la regla y el árbol)
+      const MIN_HEIGHT_METERS = 1.0;       // m
+      const IMPACT_DAMAGE_THRESHOLD = 4.0; // m/s (daño mecánico si |v_impacto| > 4.0 m/s)
+      const SLOW_MOTION_FACTOR = 0.25;     // 0.25x cuando está activa la cámara lenta
+
+      // Estados posibles de la simulación
+      const SIM_STATES = {
+        READY: 'READY',       // Fruta colgada en y0, lista para soltar
+        FALLING: 'FALLING',   // En caída libre activa
+        PAUSED: 'PAUSED',     // Pausada a mitad de caída
+        FINISHED: 'FINISHED'  // Impactó contra el suelo (y = 0)
+      };
+
+      // ==========================================
+      // 2. ESTADO REACTIVO DE LA APLICACIÓN
+      // ==========================================
+      const state = {
+        simState: SIM_STATES.READY,
+        y0: 4.0,              // Altura inicial seleccionada (m)
+        t: 0.0,               // Tiempo transcurrido (s)
+        y: 4.0,               // Altura actual (m)
+        speed: 0.0,           // Magnitud de velocidad de caída |v| (m/s)
+        signedV: 0.0,         // Velocidad vertical con signo v = a * t (m/s)
+        slowMotion: false,    // Modo cámara lenta (0.25x)
+        damaged: false,       // Indica si hubo daño mecánico (> 4 m/s al impactar)
+        impactTime: null,     // Tiempo exacto de impacto (s)
+        impactSpeed: null,    // Velocidad exacta al tocar y = 0 (m/s)
+        trajectory: [],       // Arreglo de puntos { t, y } para la gráfica en tiempo real
+        dustParticles: [],    // Partículas visuales de tierra al impactar
+        lastFrameMs: null,    // Marca de tiempo del frame previo (requestAnimationFrame)
+        rafId: null           // ID de animación actual
+      };
+
+      // ==========================================
+      // 3. REFERENCIAS AL DOM
+      // ==========================================
+      const dom = {
+        heightSlider: document.getElementById('heightSlider'),
+        heightValueLabel: document.getElementById('heightValueLabel'),
+        presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+        dropBtn: document.getElementById('dropBtn'),
+        dropBtnLabel: document.getElementById('dropBtnLabel'),
+        pauseBtn: document.getElementById('pauseBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        slowMoToggle: document.getElementById('slowMoToggle'),
+        simStateBadge: document.getElementById('simStateBadge'),
+        impactThresholdBadge: document.getElementById('impactThresholdBadge'),
+
+        readoutTime: document.getElementById('readoutTime'),
+        readoutHeight: document.getElementById('readoutHeight'),
+        readoutSpeed: document.getElementById('readoutSpeed'),
+
+        orchardCanvas: document.getElementById('orchardCanvas'),
+        graphCanvas: document.getElementById('graphCanvas'),
+        graphPointsBadge: document.getElementById('graphPointsBadge'),
+
+        summaryPendingBox: document.getElementById('summaryPendingBox'),
+        summaryCompletedBox: document.getElementById('summaryCompletedBox'),
+        summaryStatusPill: document.getElementById('summaryStatusPill'),
+        substitutedFormulaText: document.getElementById('substitutedFormulaText'),
+        substitutedResultText: document.getElementById('substitutedResultText'),
+        summaryY0: document.getElementById('summaryY0'),
+        summaryTime: document.getElementById('summaryTime'),
+        summaryImpactSpeed: document.getElementById('summaryImpactSpeed'),
+
+        diagnosisCard: document.getElementById('diagnosisCard'),
+        diagnosisIcon: document.getElementById('diagnosisIcon'),
+        diagnosisTitle: document.getElementById('diagnosisTitle'),
+        diagnosisExplanation: document.getElementById('diagnosisExplanation'),
+
+        statusBanner: document.getElementById('statusBanner'),
+        statusBannerText: document.getElementById('statusBannerText'),
+        closeBannerBtn: document.getElementById('closeBannerBtn')
+      };
+
+      const orchardCtx = dom.orchardCanvas.getContext('2d');
+      const graphCtx = dom.graphCanvas.getContext('2d');
+
+      // ==========================================
+      // 4. FUNCIONES DE NOTIFICACIÓN Y UTILIDADES
+      // ==========================================
+      function showBanner(message, type = 'info') {
+        if (!dom.statusBanner || !dom.statusBannerText) return;
+        dom.statusBannerText.textContent = message;
+        dom.statusBanner.className = 'rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3';
+
+        if (type === 'warning') {
+          dom.statusBanner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+        } else if (type === 'success') {
+          dom.statusBanner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+        } else {
+          dom.statusBanner.classList.add('bg-sky-50', 'border-sky-300', 'text-sky-950');
+        }
+        dom.statusBanner.classList.remove('hidden');
+      }
+
+      function hideBanner() {
+        dom.statusBanner.classList.add('hidden');
+      }
+
+      /**
+       * Calcula el tiempo exacto en que la fruta alcanza y = 0 desde y0 con v0 = 0:
+       * 0 = y0 + 0.5 * (-g) * t_impacto^2  =>  t_impacto = sqrt(2 * y0 / g)
+       */
+      function computeExactImpactTime(y0) {
+        return Math.sqrt((2 * Math.max(0, y0)) / GRAVITY_ANDES);
+      }
+
+      /**
+       * Evalúa la fórmula principal sin despejar:
+       * y(t) = y0 + v0 * t + 0.5 * a * t^2
+       */
+      function evaluatePosition(y0, t) {
+        const y = y0 + INITIAL_VELOCITY * t + 0.5 * ACCELERATION * t * t;
+        return Math.max(0, y);
+      }
+
+      /**
+       * Evalúa la velocidad instantánea v(t) = v0 + a * t (con v0 = 0).
+       */
+      function evaluateSignedVelocity(t) {
+        return INITIAL_VELOCITY + ACCELERATION * t;
+      }
+
+      // ==========================================
+      // 5. GESTIÓN DE ESTADO Y CONTROLES
+      // ==========================================
+      function setInitialHeight(newHeight, showToast = false) {
+        const clamped = Math.min(MAX_HEIGHT_METERS, Math.max(MIN_HEIGHT_METERS, Number(newHeight)));
+        if (Number.isNaN(clamped)) return;
+
+        state.y0 = clamped;
+        dom.heightSlider.value = String(clamped);
+        dom.heightValueLabel.textContent = clamped.toFixed(1);
+
+        // Resalta el botón de preajuste si coincide exactamente con 2, 4 o 6 m
+        dom.presetBtns.forEach((btn) => {
+          const presetVal = Number(btn.dataset.presetHeight);
+          const isMatch = Math.abs(presetVal - clamped) < 0.01;
+          if (isMatch) {
+            btn.className = 'preset-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white shadow-xs transition cursor-pointer';
+          } else {
+            btn.className = 'preset-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 transition cursor-pointer';
+          }
+        });
+
+        // Reinicia la caída para reflejar la nueva rama inicial
+        resetSimulation(false);
+
+        if (showToast) {
+          const expectedImpactSpeed = GRAVITY_ANDES * computeExactImpactTime(clamped);
+          const riskText = expectedImpactSpeed > IMPACT_DAMAGE_THRESHOLD
+            ? `velocidad de impacto estimada: ${expectedImpactSpeed.toFixed(2)} m/s (> 4.0 m/s, riesgo de daño)`
+            : `velocidad de impacto estimada: ${expectedImpactSpeed.toFixed(2)} m/s (≤ 4.0 m/s, caída segura)`;
+          showBanner(`Altura inicial ajustada a y₀ = ${clamped.toFixed(1)} m — ${riskText}.`, 'info');
+        }
+      }
+
+      function resetSimulation(clearBanner = true) {
+        state.simState = SIM_STATES.READY;
+        state.t = 0.0;
+        state.y = state.y0;
+        state.speed = 0.0;
+        state.signedV = 0.0;
+        state.damaged = false;
+        state.impactTime = null;
+        state.impactSpeed = null;
+        state.trajectory = [{ t: 0, y: state.y0 }];
+        state.dustParticles = [];
+        state.lastFrameMs = null;
+
+        if (clearBanner) {
+          hideBanner();
+        }
+
+        syncUI();
+        drawOrchardCanvas();
+        drawGraphCanvas();
+      }
+
+      function startOrResumeSimulation() {
+        if (state.simState === SIM_STATES.FINISHED) {
+          resetSimulation(true);
+        }
+
+        if (state.simState === SIM_STATES.READY || state.simState === SIM_STATES.PAUSED) {
+          state.simState = SIM_STATES.FALLING;
+          state.lastFrameMs = null;
+          hideBanner();
+          syncUI();
+        }
+      }
+
+      function pauseSimulation() {
+        if (state.simState === SIM_STATES.FALLING) {
+          state.simState = SIM_STATES.PAUSED;
+          state.lastFrameMs = null;
+          syncUI();
+        }
+      }
+
+      function spawnImpactDust(xPos, yPos, isHeavyImpact) {
+        const count = isHeavyImpact ? 22 : 12;
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI * (0.1 + Math.random() * 0.8);
+          const speed = (isHeavyImpact ? 45 : 25) + Math.random() * (isHeavyImpact ? 85 : 45);
+          state.dustParticles.push({
+            x: xPos + (Math.random() - 0.5) * 18,
+            y: yPos,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: 2 + Math.random() * (isHeavyImpact ? 4 : 2.5),
+            alpha: 0.95,
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.35,
+            color: i % 3 === 0 ? '#a16207' : '#78350f'
+          });
+        }
+      }
+
+      /**
+       * Finaliza la caída cuando y alcanza 0 m, calculando los valores exactos
+       * y actualizando la apariencia y diagnóstico de la fruta.
+       */
+      function finalizeImpact(canvasWidth, groundY, fruitRadius) {
+        const exactImpactT = computeExactImpactTime(state.y0);
+        const exactImpactSignedV = evaluateSignedVelocity(exactImpactT);
+        const exactImpactSpeed = Math.abs(exactImpactSignedV);
+
+        state.t = exactImpactT;
+        state.y = 0.0;
+        state.signedV = exactImpactSignedV;
+        state.speed = exactImpactSpeed;
+        state.impactTime = exactImpactT;
+        state.impactSpeed = exactImpactSpeed;
+        state.damaged = exactImpactSpeed > IMPACT_DAMAGE_THRESHOLD;
+        state.simState = SIM_STATES.FINISHED;
+
+        // Asegura que el último punto de la trayectoria llegue exactamente a (t_impacto, 0)
+        const lastPt = state.trajectory[state.trajectory.length - 1];
+        if (!lastPt || Math.abs(lastPt.t - exactImpactT) > 1e-4) {
+          state.trajectory.push({ t: exactImpactT, y: 0 });
+        } else {
+          lastPt.t = exactImpactT;
+          lastPt.y = 0;
+        }
+
+        // Genera polvo de impacto en el suelo
+        const layout = getOrchardLayout(canvasWidth, groundY);
+        spawnImpactDust(layout.fruitX, groundY - fruitRadius * 0.35, state.damaged);
+
+        syncUI();
+        renderSummaryReport();
+
+        if (state.damaged) {
+          showBanner(
+            `¡Impacto fuerte! Velocidad final: ${exactImpactSpeed.toFixed(2)} m/s (> 4.0 m/s). La fruta sufrió daño mecánico al chocar.`,
+            'warning'
+          );
+        } else {
+          showBanner(
+            `¡Aterrizaje seguro! Velocidad final: ${exactImpactSpeed.toFixed(2)} m/s (≤ 4.0 m/s). La fruta se mantuvo intacta.`,
+            'success'
+          );
+        }
+      }
+
+      // ==========================================
+      // 6. SINCRONIZACIÓN DE INTERFAZ Y REPORTE
+      // ==========================================
+      function syncUI() {
+        // Lecturas numéricas grandes en tiempo real
+        dom.readoutTime.textContent = state.t.toFixed(2);
+        dom.readoutHeight.textContent = Math.max(0, state.y).toFixed(2);
+        dom.readoutSpeed.textContent = state.speed.toFixed(2);
+
+        // Resaltado visual si la velocidad supera el umbral de 4.0 m/s
+        if (state.speed > IMPACT_DAMAGE_THRESHOLD) {
+          dom.readoutSpeed.classList.remove('text-slate-900');
+          dom.readoutSpeed.classList.add('text-red-600');
+          dom.impactThresholdBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200';
+          dom.impactThresholdBadge.textContent = '¡Supera 4.0 m/s!';
+        } else {
+          dom.readoutSpeed.classList.remove('text-red-600');
+          dom.readoutSpeed.classList.add('text-slate-900');
+          dom.impactThresholdBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+          dom.impactThresholdBadge.textContent = 'Límite seguro ≤ 4.0 m/s';
+        }
+
+        // Estado de botones y deshabilitado del deslizador durante caída
+        const isFalling = state.simState === SIM_STATES.FALLING;
+        const isPaused = state.simState === SIM_STATES.PAUSED;
+        const isFinished = state.simState === SIM_STATES.FINISHED;
+
+        dom.heightSlider.disabled = isFalling || isPaused;
+        dom.presetBtns.forEach((btn) => {
+          btn.disabled = isFalling || isPaused;
+          btn.classList.toggle('opacity-50', isFalling || isPaused);
+          btn.classList.toggle('cursor-not-allowed', isFalling || isPaused);
+        });
+
+        dom.dropBtn.disabled = isFalling;
+        if (isPaused) {
+          dom.dropBtnLabel.textContent = 'Continuar';
+        } else if (isFinished) {
+          dom.dropBtnLabel.textContent = 'Soltar de Nuevo';
+        } else {
+          dom.dropBtnLabel.textContent = 'Soltar Fruta';
+        }
+
+        dom.pauseBtn.disabled = !isFalling;
+
+        // Etiqueta de estado del simulador
+        if (isFalling) {
+          dom.simStateBadge.className = 'font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          dom.simStateBadge.textContent = state.slowMotion ? 'Cayendo (0.25× lento)' : 'En caída libre';
+        } else if (isPaused) {
+          dom.simStateBadge.className = 'font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800';
+          dom.simStateBadge.textContent = 'Pausada';
+        } else if (isFinished) {
+          dom.simStateBadge.className = state.damaged
+            ? 'font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800'
+            : 'font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          dom.simStateBadge.textContent = state.damaged ? 'Finalizada · Fruta golpeada' : 'Finalizada · Fruta intacta';
+        } else {
+          dom.simStateBadge.className = 'font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          dom.simStateBadge.textContent = 'Listo para soltar';
+        }
+
+        // Muestra o esconde el resumen completado
+        if (isFinished && state.impactTime !== null) {
+          dom.summaryPendingBox.classList.add('hidden');
+          dom.summaryCompletedBox.classList.remove('hidden');
+          dom.summaryStatusPill.className = state.damaged
+            ? 'text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-800'
+            : 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+          dom.summaryStatusPill.textContent = state.damaged ? 'Daño por impacto (> 4.0 m/s)' : 'Fruta a salvo (≤ 4.0 m/s)';
+        } else {
+          dom.summaryPendingBox.classList.remove('hidden');
+          dom.summaryCompletedBox.classList.add('hidden');
+          dom.summaryStatusPill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+          dom.summaryStatusPill.textContent = 'En espera de impacto';
+        }
+
+        // Actualiza referencia del eje temporal de la gráfica según altura máxima posible
+        const maxPossibleTime = computeExactImpactTime(MAX_HEIGHT_METERS);
+        dom.graphPointsBadge.textContent = `Escala t: 0 – ${maxPossibleTime.toFixed(2)} s`;
+      }
+
+      /**
+       * Construye el reporte matemático con los valores exactos sustituidos
+       * y el diagnóstico educativo de conservación de la fruta.
+       */
+      function renderSummaryReport() {
+        const y0Str = state.y0.toFixed(2);
+        const tStr = state.impactTime.toFixed(2);
+        const halfAT2 = (0.5 * ACCELERATION * state.impactTime * state.impactTime).toFixed(2);
+        const speedStr = state.impactSpeed.toFixed(2);
+
+        // Fórmula principal sin despejar con valores sustituidos
+        dom.substitutedFormulaText.textContent =
+          `y = y₀ + v₀ · t + (1/2) · a · t²  →  0.00 = ${y0Str} + 0.00 · ${tStr} + (1/2) · (-9.78) · (${tStr})²`;
+
+        dom.substitutedResultText.textContent =
+          `Cálculo: y = ${y0Str} + 0.00 + (${halfAT2}) = 0.00 m  |  Velocidad de impacto: |v| = |-9.78 · ${tStr}| = ${speedStr} m/s`;
+
+        dom.summaryY0.textContent = `${y0Str} m`;
+        dom.summaryTime.textContent = `${tStr} s`;
+        dom.summaryImpactSpeed.textContent = `${speedStr} m/s`;
+
+        if (state.damaged) {
+          dom.diagnosisCard.className = 'rounded-2xl p-4 border bg-red-50/90 border-red-200 text-red-950 transition';
+          dom.diagnosisIcon.className = 'shrink-0 mt-0.5 w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-base bg-red-600 text-white';
+          dom.diagnosisIcon.textContent = '!';
+          dom.diagnosisTitle.textContent = 'Diagnóstico: La fruta sufrió daño mecánico al impactar';
+          dom.diagnosisExplanation.textContent =
+            `Al caer desde y₀ = ${y0Str} m con g = 9.78 m/s², la fruta alcanzó una velocidad de impacto de ${speedStr} m/s, ` +
+            `que supera el límite seguro de 4.0 m/s. En un huerto andino real, cosechar o dejar caer frutos desde esta altura provoca magulladuras y grietas que reducen su calidad.`;
+        } else {
+          dom.diagnosisCard.className = 'rounded-2xl p-4 border bg-emerald-50/90 border-emerald-200 text-emerald-950 transition';
+          dom.diagnosisIcon.className = 'shrink-0 mt-0.5 w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-base bg-emerald-600 text-white';
+          dom.diagnosisIcon.textContent = '✓';
+          dom.diagnosisTitle.textContent = 'Diagnóstico: La fruta se salvó (impacto seguro / sin daño)';
+          dom.diagnosisExplanation.textContent =
+            `Desde y₀ = ${y0Str} m con g = 9.78 m/s², la fruta tocó el suelo a ${speedStr} m/s, ` +
+            `un valor menor o igual a 4.0 m/s. El impulso del choque fue moderado, por lo que la fruta conserva su forma y pulpa intacta.`;
+        }
+      }
+
+      // ==========================================
+      // 7. DIBUJO DEL ESCENARIO ANDINO (CANVAS 1)
+      // ==========================================
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Canvas 1: Huerto Andino (altura responsiva cómoda en móvil y escritorio)
+        const orchardWidth = dom.orchardCanvas.clientWidth || 760;
+        const orchardHeight = window.innerWidth < 640 ? 430 : 490;
+        dom.orchardCanvas.style.height = `${orchardHeight}px`;
+        dom.orchardCanvas.width = Math.floor(orchardWidth * dpr);
+        dom.orchardCanvas.height = Math.floor(orchardHeight * dpr);
+        orchardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Canvas 2: Gráfica Posición vs Tiempo
+        const graphWidth = dom.graphCanvas.clientWidth || 760;
+        const graphHeight = window.innerWidth < 640 ? 250 : 280;
+        dom.graphCanvas.style.height = `${graphHeight}px`;
+        dom.graphCanvas.width = Math.floor(graphWidth * dpr);
+        dom.graphCanvas.height = Math.floor(graphHeight * dpr);
+        graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawOrchardCanvas();
+        drawGraphCanvas();
+      }
+
+      /**
+       * Calcula coordenadas geométricas clave del huerto andino en píxeles CSS.
+       */
+      function getOrchardLayout(width, height) {
+        const soilHeight = Math.max(54, Math.round(height * 0.13));
+        const groundY = height - soilHeight;
+        const topMargin = 28;
+        const usableHeight = Math.max(180, groundY - topMargin);
+
+        // Posición de la regla y el árbol a la izquierda
+        const rulerX = Math.max(46, Math.min(68, width * 0.09));
+        const trunkCenterX = rulerX + Math.max(44, Math.min(72, width * 0.10));
+        const branchTipX = trunkCenterX + Math.max(76, Math.min(130, width * 0.17));
+        const fruitX = branchTipX;
+
+        const metersToY = (meters) => {
+          const ratio = Math.max(0, Math.min(MAX_HEIGHT_METERS, meters)) / MAX_HEIGHT_METERS;
+          return groundY - ratio * usableHeight;
+        };
+
+        return {
+          width,
+          height,
+          soilHeight,
+          groundY,
+          topMargin,
+          usableHeight,
+          rulerX,
+          trunkCenterX,
+          branchTipX,
+          fruitX,
+          metersToY
+        };
+      }
+
+      function drawOrchardCanvas() {
+        const width = dom.orchardCanvas.clientWidth || 760;
+        const height = dom.orchardCanvas.clientHeight || 490;
+        const ctx = orchardCtx;
+        const layout = getOrchardLayout(width, height);
+        const { groundY, soilHeight, rulerX, trunkCenterX, branchTipX, fruitX, metersToY } = layout;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Cielo despejado andino (degradado luminoso de altura)
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+        skyGrad.addColorStop(0, '#7dd3fc');
+        skyGrad.addColorStop(0.55, '#e0f2fe');
+        skyGrad.addColorStop(1, '#f0f9ff');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, groundY);
+
+        // Sol andino suave en la parte superior derecha
+        const sunX = width * 0.85;
+        const sunY = Math.max(56, height * 0.13);
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 54);
+        sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        sunGlow.addColorStop(0.45, 'rgba(253, 224, 71, 0.35)');
+        sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 54, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nubes ligeras de altura
+        drawCloud(ctx, width * 0.56, sunY + 14, 0.85);
+        drawCloud(ctx, width * 0.72, sunY + 34, 0.65);
+
+        // 2. Cordilleras andinas en capas al fondo
+        drawAndeanMountains(ctx, width, groundY);
+
+        // 3. Líneas horizontales sutiles de referencia de 0 m a 10 m
+        ctx.save();
+        for (let m = 0; m <= MAX_HEIGHT_METERS; m++) {
+          const yLine = metersToY(m);
+          const isMajor = m % 2 === 0 || m === Math.round(state.y0);
+
+          ctx.strokeStyle = isMajor ? 'rgba(15, 23, 42, 0.14)' : 'rgba(15, 23, 42, 0.06)';
+          ctx.lineWidth = isMajor ? 1.2 : 0.8;
+          ctx.setLineDash(isMajor ? [5, 5] : [2, 6]);
+          ctx.beginPath();
+          ctx.moveTo(rulerX + 12, yLine);
+          ctx.lineTo(width - 16, yLine);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. Suelo fértil andino en la parte inferior (y = 0 m)
+        const soilGrad = ctx.createLinearGradient(0, groundY, 0, height);
+        soilGrad.addColorStop(0, '#7c4d2b');
+        soilGrad.addColorStop(0.35, '#5c371d');
+        soilGrad.addColorStop(1, '#3b2210');
+        ctx.fillStyle = soilGrad;
+        ctx.fillRect(0, groundY, width, soilHeight);
+
+        // Franja de pasto verde andino sobre el suelo
+        ctx.fillStyle = '#3f8f3b';
+        ctx.fillRect(0, groundY - 5, width, 8);
+        ctx.fillStyle = '#57ab4b';
+        ctx.fillRect(0, groundY - 6, width, 3);
+
+        // 5. Árbol frutal grande a la izquierda
+        drawFruitTree(ctx, layout);
+
+        // 6. Regla vertical de medición de 0 m a 10 m
+        drawHeightRuler(ctx, layout);
+
+        // 7. Rama dinámica ubicada exactamente a la altura inicial seleccionada (y0)
+        const branchY = metersToY(state.y0);
+        drawDynamicBranch(ctx, trunkCenterX, branchTipX, branchY, state.y0);
+
+        // 8. Hilo o tallo de sujeción si la fruta aún está colgada (estado READY)
+        const fruitRadius = Math.max(13, Math.min(18, width * 0.022));
+        const currentFruitY = state.simState === SIM_STATES.FINISHED
+          ? groundY - fruitRadius * 0.85
+          : metersToY(state.y) - fruitRadius * 0.55;
+
+        if (state.simState === SIM_STATES.READY) {
+          ctx.strokeStyle = '#365314';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(fruitX, branchY + 2);
+          ctx.lineTo(fruitX, currentFruitY - fruitRadius + 3);
+          ctx.stroke();
+        }
+
+        // 9. Partículas de polvo/impacto en el suelo
+        drawDustParticles(ctx);
+
+        // 10. Fruta (manzana/durazno andino detallado con hoja y tallo; con grieta si hay daño)
+        drawAndeanFruit(ctx, fruitX, currentFruitY, fruitRadius, state.damaged, state.simState === SIM_STATES.FINISHED);
+      }
+
+      function drawCloud(ctx, x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.arc(14, -4, 19, 0, Math.PI * 2);
+        ctx.arc(30, 0, 15, 0, Math.PI * 2);
+        ctx.arc(15, 6, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawAndeanMountains(ctx, width, groundY) {
+        // Cordillera lejana azulada
+        ctx.fillStyle = '#93c5fd';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(0, groundY - 125);
+        ctx.lineTo(width * 0.24, groundY - 195);
+        ctx.lineTo(width * 0.43, groundY - 130);
+        ctx.lineTo(width * 0.66, groundY - 215);
+        ctx.lineTo(width * 0.86, groundY - 145);
+        ctx.lineTo(width, groundY - 180);
+        ctx.lineTo(width, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cumbre nevada sutil en el pico más alto
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        ctx.moveTo(width * 0.66, groundY - 215);
+        ctx.lineTo(width * 0.61, groundY - 190);
+        ctx.lineTo(width * 0.65, groundY - 194);
+        ctx.lineTo(width * 0.67, groundY - 188);
+        ctx.lineTo(width * 0.71, groundY - 195);
+        ctx.closePath();
+        ctx.fill();
+
+        // Montaña media andina
+        ctx.fillStyle = '#5b8fb9';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(0, groundY - 82);
+        ctx.lineTo(width * 0.28, groundY - 135);
+        ctx.lineTo(width * 0.52, groundY - 88);
+        ctx.lineTo(width * 0.78, groundY - 148);
+        ctx.lineTo(width, groundY - 105);
+        ctx.lineTo(width, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ladera cercana verde-azulada del valle
+        ctx.fillStyle = '#4d7c6f';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(0, groundY - 46);
+        ctx.lineTo(width * 0.35, groundY - 78);
+        ctx.lineTo(width * 0.68, groundY - 52);
+        ctx.lineTo(width, groundY - 74);
+        ctx.lineTo(width, groundY);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawFruitTree(ctx, layout) {
+        const { groundY, trunkCenterX, metersToY } = layout;
+        const topCrownY = metersToY(10.3);
+        const trunkWidthBase = Math.max(24, Math.min(38, layout.width * 0.045));
+        const trunkWidthTop = trunkWidthBase * 0.65;
+
+        // Copa frondosa del árbol frutal (detrás del tronco superior)
+        const crownClusters = [
+          { dx: -42, dy: metersToY(8.2), r: 44, color: '#2e7d32' },
+          { dx: 46, dy: metersToY(7.8), r: 42, color: '#2e7d32' },
+          { dx: -24, dy: metersToY(9.6), r: 48, color: '#388e3c' },
+          { dx: 28, dy: metersToY(9.4), r: 46, color: '#388e3c' },
+          { dx: 4, dy: metersToY(10.2), r: 50, color: '#43a047' },
+          { dx: 0, dy: metersToY(8.6), r: 52, color: '#4caf50' },
+          { dx: 58, dy: metersToY(6.3), r: 34, color: '#2e7d32' }
+        ];
+
+        crownClusters.forEach((c) => {
+          ctx.fillStyle = c.color;
+          ctx.beginPath();
+          ctx.arc(trunkCenterX + c.dx, c.dy, c.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Tronco robusto
+        const trunkGrad = ctx.createLinearGradient(trunkCenterX - trunkWidthBase / 2, 0, trunkCenterX + trunkWidthBase / 2, 0);
+        trunkGrad.addColorStop(0, '#5d3a1a');
+        trunkGrad.addColorStop(0.5, '#7c4d25');
+        trunkGrad.addColorStop(1, '#4a2c12');
+
+        ctx.fillStyle = trunkGrad;
+        ctx.beginPath();
+        ctx.moveTo(trunkCenterX - trunkWidthBase / 2, groundY - 2);
+        ctx.lineTo(trunkCenterX - trunkWidthTop / 2, topCrownY + 38);
+        ctx.lineTo(trunkCenterX + trunkWidthTop / 2, topCrownY + 38);
+        ctx.lineTo(trunkCenterX + trunkWidthBase / 2, groundY - 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pequeñas hojas decorativas en la copa
+        ctx.fillStyle = '#81c784';
+        ctx.beginPath();
+        ctx.ellipse(trunkCenterX + 18, metersToY(9.3), 7, 3.5, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(trunkCenterX - 22, metersToY(8.9), 7, 3.5, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawHeightRuler(ctx, layout) {
+        const { rulerX, groundY, metersToY } = layout;
+        const topY = metersToY(MAX_HEIGHT_METERS);
+
+        // Barra vertical de la regla
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(rulerX - 18, topY - 8, 28, groundY - topY + 12, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Marcas de 0 a 10 m
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let m = 0; m <= MAX_HEIGHT_METERS; m++) {
+          const yTick = metersToY(m);
+          const isMajor = m % 2 === 0 || m === 10 || m === 0;
+          const tickLen = isMajor ? 10 : 6;
+
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = isMajor ? 1.8 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(rulerX + 10, yTick);
+          ctx.lineTo(rulerX + 10 - tickLen, yTick);
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(`${m}m`, rulerX - 22, yTick);
+        }
+      }
+
+      function drawDynamicBranch(ctx, trunkCenterX, branchTipX, branchY, y0Value) {
+        // Rama que sale desde el tronco hasta la posición de la fruta en y0
+        ctx.strokeStyle = '#5d3a1a';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(trunkCenterX, branchY + 8);
+        ctx.quadraticCurveTo(
+          (trunkCenterX + branchTipX) * 0.52,
+          branchY + 2,
+          branchTipX,
+          branchY
+        );
+        ctx.stroke();
+
+        // Hojita en la rama
+        ctx.fillStyle = '#2e7d32';
+        ctx.beginPath();
+        ctx.ellipse(branchTipX - 10, branchY - 4, 8, 4, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Etiqueta indicadora de altura inicial y0
+        const tagText = `y₀ = ${y0Value.toFixed(1)} m`;
+        ctx.font = 'bold 11px Inter, sans-serif';
+        const textWidth = ctx.measureText(tagText).width;
+        const badgeW = textWidth + 14;
+        const badgeH = 20;
+        const badgeX = Math.min(branchTipX + 12, orchardCtx.canvas.clientWidth - badgeW - 10);
+        const badgeY = Math.max(8, branchY - badgeH / 2);
+
+        ctx.fillStyle = '#064e3b';
+        ctx.beginPath();
+        ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#ecfdf5';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tagText, badgeX + 7, badgeY + badgeH / 2 + 0.5);
+      }
+
+      function drawDustParticles(ctx) {
+        if (!state.dustParticles.length) return;
+        state.dustParticles.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha * (1 - p.life / p.maxLife));
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      /**
+       * Dibuja una fruta roja andina detallada (manzana/durazno) con tallo y hoja.
+       * Si state.damaged es true, dibuja magulladura oscura y grieta de impacto.
+       */
+      function drawAndeanFruit(ctx, x, y, r, isDamaged, isOnGround) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Sombra en el suelo cuando está cerca o en y = 0
+        if (isOnGround) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.beginPath();
+          ctx.ellipse(0, r * 0.85, r * 1.1, r * 0.32, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Tallo marrón
+        ctx.strokeStyle = '#4e342e';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.72);
+        ctx.quadraticCurveTo(2, -r * 1.15, 5, -r * 1.25);
+        ctx.stroke();
+
+        // Hoja verde brillante
+        ctx.fillStyle = '#2e7d32';
+        ctx.beginPath();
+        ctx.ellipse(-6, -r * 1.02, 7.5, 3.8, -0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cuerpo de la fruta (degradado rojo andino)
+        const bodyGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.25, r * 0.15, 0, 0, r * 1.1);
+        if (isDamaged) {
+          bodyGrad.addColorStop(0, '#ef4444');
+          bodyGrad.addColorStop(0.6, '#b91c1c');
+          bodyGrad.addColorStop(1, '#7f1d1d');
+        } else {
+          bodyGrad.addColorStop(0, '#ff8a80');
+          bodyGrad.addColorStop(0.45, '#e53935');
+          bodyGrad.addColorStop(1, '#991b1b');
+        }
+
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.72);
+        ctx.bezierCurveTo(r * 0.95, -r * 1.05, r * 1.22, r * 0.15, r * 0.45, r * 0.85);
+        ctx.bezierCurveTo(r * 0.15, r * 1.02, -r * 0.15, r * 1.02, -r * 0.45, r * 0.85);
+        ctx.bezierCurveTo(-r * 1.22, r * 0.15, -r * 0.95, -r * 1.05, 0, -r * 0.72);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = isDamaged ? '#450a0a' : '#7f1d1d';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Brillo natural en la fruta
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.38, -r * 0.22, r * 0.18, r * 0.34, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Efecto visual de daño mecánico (> 4 m/s al impactar)
+        if (isDamaged) {
+          // Magulladura oscura en la zona baja del impacto
+          ctx.fillStyle = 'rgba(54, 25, 10, 0.62)';
+          ctx.beginPath();
+          ctx.ellipse(r * 0.12, r * 0.48, r * 0.52, r * 0.28, 0.12, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Grieta marcada por el golpe
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.15);
+          ctx.lineTo(r * 0.22, r * 0.42);
+          ctx.lineTo(-r * 0.08, r * 0.64);
+          ctx.lineTo(r * 0.26, r * 0.82);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // ==========================================
+      // 8. GRÁFICA CARTESIANA EN TIEMPO REAL (CANVAS 2)
+      // ==========================================
+      function drawGraphCanvas() {
+        const width = dom.graphCanvas.clientWidth || 760;
+        const height = dom.graphCanvas.clientHeight || 280;
+        const ctx = graphCtx;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const padLeft = 52;
+        const padRight = 24;
+        const padTop = 18;
+        const padBottom = 42;
+        const plotW = Math.max(120, width - padLeft - padRight);
+        const plotH = Math.max(90, height - padTop - padBottom);
+
+        const maxTimeAxis = computeExactImpactTime(MAX_HEIGHT_METERS); // ~1.43 s para 10 m
+        const maxHeightAxis = MAX_HEIGHT_METERS; // 10 m
+
+        const tToX = (tVal) => padLeft + (Math.max(0, Math.min(maxTimeAxis, tVal)) / maxTimeAxis) * plotW;
+        const yToY = (yVal) => padTop + (1 - Math.max(0, Math.min(maxHeightAxis, yVal)) / maxHeightAxis) * plotH;
+
+        // Fondo de la cuadrícula
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(padLeft, padTop, plotW, plotH);
+
+        // Cuadrícula horizontal (cada 2 m) y vertical (cada 0.25 s)
+        ctx.lineWidth = 1;
+        for (let m = 0; m <= maxHeightAxis; m += 2) {
+          const py = yToY(m);
+          ctx.strokeStyle = m === 0 ? '#94a3b8' : '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(padLeft, py);
+          ctx.lineTo(padLeft + plotW, py);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${m} m`, padLeft - 8, py);
+        }
+
+        const timeStep = 0.25;
+        for (let tTick = 0; tTick <= maxTimeAxis + 0.01; tTick += timeStep) {
+          const clampedTick = Math.min(maxTimeAxis, Number(tTick.toFixed(2)));
+          const px = tToX(clampedTick);
+          ctx.strokeStyle = clampedTick === 0 ? '#94a3b8' : '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(px, padTop);
+          ctx.lineTo(px, padTop + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`${clampedTick.toFixed(2)}s`, px, padTop + plotH + 6);
+        }
+
+        // Ejes cartesianos principales
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, padTop);
+        ctx.lineTo(padLeft, padTop + plotH);
+        ctx.lineTo(padLeft + plotW, padTop + plotH);
+        ctx.stroke();
+
+        // Etiquetas de los ejes
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Tiempo t (s)', padLeft + plotW / 2, height - 2);
+
+        ctx.save();
+        ctx.translate(14, padTop + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Altura y (m)', 0, -10);
+        ctx.restore();
+
+        // Curva guía punteada de la parábola completa esperada para y0 actual
+        const expectedImpactT = computeExactImpactTime(state.y0);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(14, 165, 233, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        const previewSamples = 40;
+        for (let i = 0; i <= previewSamples; i++) {
+          const sampleT = (expectedImpactT * i) / previewSamples;
+          const sampleY = evaluatePosition(state.y0, sampleT);
+          const cx = tToX(sampleT);
+          const cy = yToY(sampleY);
+          if (i === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Trazo continuo recorrido en tiempo real
+        if (state.trajectory.length > 0) {
+          ctx.save();
+          ctx.strokeStyle = state.damaged ? '#dc2626' : '#0284c7';
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+
+          state.trajectory.forEach((pt, idx) => {
+            const cx = tToX(pt.t);
+            const cy = yToY(pt.y);
+            if (idx === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          });
+          ctx.stroke();
+
+          // Punto actual en vivo
+          const latest = state.trajectory[state.trajectory.length - 1];
+          const dotX = tToX(latest.t);
+          const dotY = yToY(latest.y);
+
+          ctx.fillStyle = state.damaged ? '#dc2626' : '#059669';
+          ctx.beginPath();
+          ctx.arc(dotX, dotY, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // ==========================================
+      // 9. BUCLE DE ANIMACIÓN CON DELTA TIME (dt)
+      // ==========================================
+      function stepSimulation(nowMs) {
+        if (state.lastFrameMs === null) {
+          state.lastFrameMs = nowMs;
+        }
+
+        const rawDtSeconds = Math.min(0.05, Math.max(0, (nowMs - state.lastFrameMs) / 1000));
+        state.lastFrameMs = nowMs;
+
+        const timeScale = state.slowMotion ? SLOW_MOTION_FACTOR : 1.0;
+        const dt = rawDtSeconds * timeScale;
+
+        // Actualizar partículas de polvo si existen
+        if (state.dustParticles.length > 0) {
+          state.dustParticles = state.dustParticles.filter((p) => {
+            p.life += rawDtSeconds;
+            p.x += p.vx * rawDtSeconds;
+            p.y += p.vy * rawDtSeconds;
+            p.vy += 190 * rawDtSeconds;
+            return p.life < p.maxLife;
+          });
+        }
+
+        if (state.simState === SIM_STATES.FALLING && dt > 0) {
+          const nextT = state.t + dt;
+          const nextY = state.y0 + INITIAL_VELOCITY * nextT + 0.5 * ACCELERATION * nextT * nextT;
+
+          const width = dom.orchardCanvas.clientWidth || 760;
+          const height = dom.orchardCanvas.clientHeight || 490;
+          const layout = getOrchardLayout(width, height);
+          const fruitRadius = Math.max(13, Math.min(18, width * 0.022));
+
+          if (nextY <= 0) {
+            finalizeImpact(width, layout.groundY, fruitRadius);
+          } else {
+            state.t = nextT;
+            state.y = nextY;
+            state.signedV = evaluateSignedVelocity(nextT);
+            state.speed = Math.abs(state.signedV);
+
+            // Registra punto en la gráfica cartesiana
+            const prevPt = state.trajectory[state.trajectory.length - 1];
+            if (!prevPt || Math.abs(nextT - prevPt.t) >= 0.012) {
+              state.trajectory.push({ t: nextT, y: nextY });
+            }
+
+            syncUI();
+          }
+        }
+
+        if (state.simState === SIM_STATES.FALLING || state.dustParticles.length > 0) {
+          drawOrchardCanvas();
+          drawGraphCanvas();
+        }
+
+        state.rafId = window.requestAnimationFrame(stepSimulation);
+      }
+
+      // ==========================================
+      // 10. REGISTRO DE EVENTOS Y ARRANQUE
+      // ==========================================
+      function bindEvents() {
+        dom.heightSlider.addEventListener('input', (e) => {
+          setInitialHeight(e.target.value, false);
+        });
+
+        dom.heightSlider.addEventListener('change', (e) => {
+          setInitialHeight(e.target.value, true);
+        });
+
+        dom.presetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const presetVal = Number(btn.dataset.presetHeight);
+            setInitialHeight(presetVal, true);
+          });
+        });
+
+        dom.dropBtn.addEventListener('click', startOrResumeSimulation);
+        dom.pauseBtn.addEventListener('click', pauseSimulation);
+        dom.resetBtn.addEventListener('click', () => resetSimulation(true));
+
+        dom.slowMoToggle.addEventListener('change', (e) => {
+          state.slowMotion = Boolean(e.target.checked);
+          syncUI();
+          if (state.slowMotion) {
+            showBanner('Modo Cámara Lenta (0.25×) activado para observar con detalle la caída.', 'info');
+          } else {
+            showBanner('Velocidad normal (1.0×) restablecida.', 'info');
+          }
+        });
+
+        dom.closeBannerBtn.addEventListener('click', hideBanner);
+
+        window.addEventListener('resize', () => {
+          resizeCanvases();
+        });
+      }
+
+      function init() {
+        try {
+          bindEvents();
+          setInitialHeight(4.0, false);
+          resizeCanvases();
+          syncUI();
+          state.rafId = window.requestAnimationFrame(stepSimulation);
+        } catch (err) {
+          console.error('Error al inicializar Simu-Frut Ecuador:', err);
+          showBanner('Ocurrió un inconveniente al cargar el simulador. Recarga la página para intentarlo de nuevo.', 'warning');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
